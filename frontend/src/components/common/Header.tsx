@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { Show, SignInButton, SignUpButton, UserButton } from '@clerk/react';
 import { useStore } from '../../context/StoreContext';
 import { 
   MapPin, 
@@ -11,9 +12,7 @@ import {
   Home,
   Grid,
   Calculator,
-  GitCompare,
-  Heart,
-  LogOut
+  GitCompare
 } from 'lucide-react';
 
 export const Header: React.FC = () => {
@@ -24,16 +23,13 @@ export const Header: React.FC = () => {
     setSearchQuery,
     cartItemCount,
     setIsCartDrawerOpen,
-    openAuthModal,
     currentUser,
-    logoutUser,
     activeView,
     setActiveView,
     setSelectedCategory
   } = useStore();
 
   const [isLocationDropdownOpen, setIsLocationDropdownOpen] = useState(false);
-  const [isAccountMenuOpen, setIsAccountMenuOpen] = useState(false);
 
   const popularSites = [
     'Site #42, Indiranagar, Bengaluru / 560038',
@@ -55,10 +51,6 @@ export const Header: React.FC = () => {
     { id: 'estimator', label: 'Calculator', icon: Calculator },
     { id: 'customer-orders', label: 'Track Order', icon: Truck, live: true }
   ] as const;
-
-  const userInitials = currentUser?.name
-    ? currentUser.name.split(' ').map((w) => w[0]).slice(0, 2).join('').toUpperCase()
-    : '';
 
   return (
     <header className="w-full bg-[#16324F] text-white shadow-md">
@@ -145,68 +137,34 @@ export const Header: React.FC = () => {
             </button>
           </form>
 
-          {/* Right: Customer Account & Cart */}
+          {/* Right: Clerk Auth Controls & Cart */}
           <div className="flex items-center gap-2.5 shrink-0">
-            <div className="relative">
-              {currentUser ? (
-                <button
-                  onClick={() => setIsAccountMenuOpen(!isAccountMenuOpen)}
-                  className="flex items-center gap-2 px-2.5 py-1.5 rounded-xl bg-[#214467]/80 hover:bg-[#214467] border border-blue-400/20 transition-colors text-xs font-semibold"
-                >
-                  <div className="w-7 h-7 rounded-lg bg-[#159D80] text-white flex items-center justify-center font-extrabold text-[11px]">
-                    {userInitials}
-                  </div>
-                  <div className="hidden sm:block text-left max-w-[120px]">
-                    <div className="text-[10px] text-gray-300 leading-none">Hello,</div>
-                    <div className="truncate font-bold text-white leading-tight mt-0.5">{currentUser.name.split(' ')[0]}</div>
-                  </div>
-                  <ChevronDown className="w-3.5 h-3.5 text-gray-300" />
-                </button>
-              ) : (
-                <button
-                  onClick={() => openAuthModal()}
-                  className="flex items-center gap-2 px-3.5 py-2 rounded-xl text-gray-100 hover:text-white bg-[#214467]/70 hover:bg-[#214467] border border-blue-400/20 transition-colors text-xs font-bold"
-                >
-                  <User className="w-4 h-4 text-[#F28C28]" />
-                  <span>Sign In</span>
-                </button>
-              )}
-
-              {isAccountMenuOpen && currentUser && (
-                <div className="absolute right-0 top-full mt-2 w-60 bg-white text-gray-800 rounded-2xl shadow-2xl border border-gray-200 z-50 p-2 space-y-1 text-xs">
-                  <div className="px-3 py-2 bg-gray-50 rounded-xl border border-gray-100 mb-1">
-                    <div className="font-extrabold text-[#16324F] truncate">{currentUser.name}</div>
-                    <div className="text-[11px] text-gray-500 truncate">{currentUser.emailOrPhone}</div>
-                  </div>
-
-                  <button
-                    onClick={() => { setIsAccountMenuOpen(false); setActiveView('customer-orders'); }}
-                    className="w-full text-left px-3 py-2 rounded-xl hover:bg-gray-100 font-semibold flex items-center gap-2"
-                  >
-                    <Truck className="w-4 h-4 text-emerald-600" />
-                    <span>My Orders & Live Tracking</span>
+            <Show when="signed-out">
+              <div className="flex items-center gap-2">
+                <SignInButton mode="modal">
+                  <button className="flex items-center gap-1.5 px-3 py-2 rounded-xl text-gray-100 hover:text-white bg-[#214467]/70 hover:bg-[#214467] border border-blue-400/20 transition-colors text-xs font-bold">
+                    <User className="w-4 h-4 text-[#F28C28]" />
+                    <span>Sign In</span>
                   </button>
-
-                  <button
-                    onClick={() => { setIsAccountMenuOpen(false); setActiveView('catalog'); }}
-                    className="w-full text-left px-3 py-2 rounded-xl hover:bg-gray-100 font-semibold flex items-center gap-2"
-                  >
-                    <Heart className="w-4 h-4 text-[#F28C28]" />
-                    <span>Browse Saved Materials</span>
+                </SignInButton>
+                <SignUpButton mode="modal">
+                  <button className="hidden lg:flex items-center px-3 py-2 rounded-xl text-white bg-[#159D80] hover:bg-[#11826a] transition-colors text-xs font-bold">
+                    Sign Up
                   </button>
+                </SignUpButton>
+              </div>
+            </Show>
 
-                  <div className="border-t border-gray-100 pt-1 mt-1">
-                    <button
-                      onClick={() => { setIsAccountMenuOpen(false); logoutUser(); }}
-                      className="w-full text-left px-3 py-2 rounded-xl hover:bg-red-50 text-red-600 font-bold flex items-center gap-2"
-                    >
-                      <LogOut className="w-4 h-4" />
-                      <span>Sign Out</span>
-                    </button>
-                  </div>
-                </div>
-              )}
-            </div>
+            <Show when="signed-in">
+              <div className="flex items-center gap-2 bg-[#214467]/70 px-2.5 py-1.5 rounded-xl border border-blue-400/20">
+                <UserButton />
+                {currentUser && (
+                  <span className="hidden lg:inline text-xs font-bold text-white max-w-[110px] truncate">
+                    {currentUser.name.split(' ')[0]}
+                  </span>
+                )}
+              </div>
+            </Show>
 
             {/* Cart Trigger */}
             <button

@@ -8,9 +8,15 @@ const API_BASE = rawApiUrl
     : `${rawApiUrl.replace(/\/+$/, '')}/api`
   : '/api';
 
+let tokenGetter: (() => Promise<string | null>) | null = null;
+
+export function setAuthTokenGetter(getter: () => Promise<string | null>) {
+  tokenGetter = getter;
+}
+
 async function fetchJson<T>(url: string, options?: RequestInit, fallback?: T): Promise<T> {
   try {
-    const token = typeof window !== 'undefined' ? localStorage.getItem('buildkart_token') : null;
+    const token = tokenGetter ? await tokenGetter() : null;
     const res = await fetch(url, {
       ...options,
       headers: {
@@ -250,33 +256,6 @@ export const api = {
   },
 
   // Auth
-  login: async (emailOrPhone: string, password: string) => {
-    return fetchJson<{ success: boolean; token: string; user: any; message: string }>(
-      `${API_BASE}/auth/login`,
-      {
-        method: 'POST',
-        body: JSON.stringify({ emailOrPhone, password })
-      }
-    );
-  },
-
-  register: async (data: {
-    name: string;
-    emailOrPhone: string;
-    password: string;
-    role: string;
-    phone?: string;
-    gstin?: string;
-  }) => {
-    return fetchJson<{ success: boolean; token: string; user: any; message: string }>(
-      `${API_BASE}/auth/register`,
-      {
-        method: 'POST',
-        body: JSON.stringify(data)
-      }
-    );
-  },
-
   getMe: async () => {
     return fetchJson<{ success: boolean; user: any }>(`${API_BASE}/auth/me`);
   }

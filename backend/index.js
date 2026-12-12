@@ -1,6 +1,7 @@
 import express from 'express';
 import cors from 'cors';
 import dotenv from 'dotenv';
+import { clerkMiddleware } from '@clerk/express';
 import productsRouter from './routes/products.js';
 import categoriesRouter from './routes/categories.js';
 import suppliersRouter from './routes/suppliers.js';
@@ -19,6 +20,7 @@ const PORT = process.env.PORT || 5000;
 // Middleware
 app.use(cors());
 app.use(express.json());
+app.use(clerkMiddleware());
 
 // Request logger
 app.use((req, res, next) => {
