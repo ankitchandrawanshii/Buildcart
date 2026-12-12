@@ -1,7 +1,12 @@
 import { Product, Supplier, Order } from '../types';
 import { PRODUCTS, SUPPLIERS, CATEGORIES, DEFAULT_ACTIVE_ORDER } from '../data/mockData';
 
-const API_BASE = '/api';
+const rawApiUrl = (import.meta.env.VITE_API_URL as string | undefined)?.trim();
+const API_BASE = rawApiUrl
+  ? rawApiUrl.replace(/\/+$/, '').endsWith('/api')
+    ? rawApiUrl.replace(/\/+$/, '')
+    : `${rawApiUrl.replace(/\/+$/, '')}/api`
+  : '/api';
 
 async function fetchJson<T>(url: string, options?: RequestInit, fallback?: T): Promise<T> {
   try {
