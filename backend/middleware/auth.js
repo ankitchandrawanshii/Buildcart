@@ -4,6 +4,13 @@ import { getAuth, clerkClient } from '@clerk/express';
  * Require an authenticated Clerk session. Attaches user info to req.user.
  */
 export async function requireAuth(req, res, next) {
+  if (!process.env.CLERK_PUBLISHABLE_KEY || !process.env.CLERK_SECRET_KEY) {
+    return res.status(503).json({
+      success: false,
+      message: 'Authentication is not configured on the server. Add CLERK_PUBLISHABLE_KEY and CLERK_SECRET_KEY environment variables.'
+    });
+  }
+
   try {
     const auth = getAuth(req);
     if (!auth || !auth.userId) {
