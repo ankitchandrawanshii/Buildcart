@@ -33,8 +33,7 @@ router.post('/register', (req, res) => {
       return res.status(400).json({ success: false, message: 'Password must be at least 6 characters long.' });
     }
 
-    const allowedRoles = ['customer', 'supplier', 'driver'];
-    const userRole = allowedRoles.includes(role) ? role : 'customer';
+    const userRole = 'customer';
 
     const users = db.get('users');
     const exists = users.some((u) => u.emailOrPhone.toLowerCase() === identifier);

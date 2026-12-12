@@ -4,8 +4,6 @@ import { api } from '../../services/api';
 import { 
   X, 
   HardHat, 
-  Store, 
-  Truck, 
   ArrowRight,
   Mail,
   Lock,
@@ -15,20 +13,16 @@ import {
   AlertCircle,
   ShieldCheck
 } from 'lucide-react';
-import { UserRole } from '../../types';
 
 export const AuthModal: React.FC = () => {
   const { 
     isAuthModalOpen, 
     setIsAuthModalOpen, 
-    setActiveView, 
     showToast, 
     loginUser,
-    authPromptReason,
-    authDefaultRole
+    authPromptReason
   } = useStore();
 
-  const [selectedRole, setSelectedRole] = useState<UserRole>(authDefaultRole || 'customer');
   const [authMode, setAuthMode] = useState<'login' | 'register'>('login');
   const [fullName, setFullName] = useState('');
   const [emailOrPhone, setEmailOrPhone] = useState('');
@@ -39,18 +33,11 @@ export const AuthModal: React.FC = () => {
 
   useEffect(() => {
     if (isAuthModalOpen) {
-      setSelectedRole(authDefaultRole || 'customer');
       setErrorMsg(null);
     }
-  }, [isAuthModalOpen, authDefaultRole]);
+  }, [isAuthModalOpen]);
 
   if (!isAuthModalOpen) return null;
-
-  const navigateByRole = (role: UserRole) => {
-    if (role === 'supplier') setActiveView('supplier-portal');
-    else if (role === 'driver') setActiveView('driver-portal');
-    else if (role === 'admin') setActiveView('admin-portal');
-  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -63,7 +50,7 @@ export const AuthModal: React.FC = () => {
         res = await api.login(emailOrPhone.trim(), password);
       } else {
         if (!fullName.trim()) {
-          setErrorMsg('Please enter your full name or company name.');
+          setErrorMsg('Please enter your full name.');
           setIsLoading(false);
           return;
         }
@@ -76,7 +63,7 @@ export const AuthModal: React.FC = () => {
           name: fullName.trim(),
           emailOrPhone: emailOrPhone.trim(),
           password,
-          role: selectedRole
+          role: 'customer'
         });
       }
 
@@ -84,33 +71,31 @@ export const AuthModal: React.FC = () => {
         loginUser(res.user, res.token);
         setIsAuthModalOpen(false);
         setPassword('');
-        showToast(res.message || `Signed in as ${res.user.name}`);
-        navigateByRole(res.user.role);
+        showToast(res.message || `Welcome, ${res.user.name}!`);
       } else {
         setErrorMsg('Authentication failed. Please check your credentials.');
       }
     } catch (err: any) {
-      setErrorMsg(err?.message || 'Unable to connect to authentication server. Please try again.');
+      setErrorMsg(err?.message || 'Unable to connect to server. Please try again.');
     } finally {
       setIsLoading(false);
     }
   };
 
-  const handleDemoLogin = async (demoEmail: string) => {
+  const handleDemoLogin = async () => {
     setAuthMode('login');
-    setEmailOrPhone(demoEmail);
+    setEmailOrPhone('contractor@buildkart.in');
     setPassword('123456');
     setErrorMsg(null);
     setIsLoading(true);
 
     try {
-      const res = await api.login(demoEmail, '123456');
+      const res = await api.login('contractor@buildkart.in', '123456');
       if (res?.success && res?.user && res?.token) {
         loginUser(res.user, res.token);
         setIsAuthModalOpen(false);
         setPassword('');
-        showToast(res.message || `Signed in as ${res.user.name}`);
-        navigateByRole(res.user.role);
+        showToast(res.message || `Welcome, ${res.user.name}!`);
       }
     } catch (err: any) {
       setErrorMsg(err?.message || 'Demo login failed.');
@@ -145,14 +130,13 @@ export const AuthModal: React.FC = () => {
           </h2>
           <p className="text-xs text-gray-300 mt-0.5">
             {authMode === 'login'
-              ? 'Access orders, checkout & partner dashboards securely'
-              : 'Join BuildKart to order materials or sell from your yard'}
+              ? 'Order construction materials & track deliveries easily'
+              : 'Sign up in seconds to place orders and track trucks live'}
           </p>
         </div>
 
         <div className="p-6 space-y-4">
           
-          {/* Prompt Banner (if triggered by checkout or protected portal) */}
           {authPromptReason && (
             <div className="bg-orange-50 border border-orange-200 text-[#16324F] p-3 rounded-xl text-xs font-semibold flex items-center gap-2">
               <ShieldCheck className="w-4 h-4 text-[#F28C28] shrink-0" />
@@ -160,7 +144,7 @@ export const AuthModal: React.FC = () => {
             </div>
           )}
 
-          {/* Auth Mode Switcher */}
+          {/* Mode Tabs */}
           <div className="grid grid-cols-2 gap-1 bg-gray-100 p-1 rounded-xl text-xs font-bold">
             <button
               type="button"
@@ -190,68 +174,24 @@ export const AuthModal: React.FC = () => {
             </div>
           )}
 
-          {/* Form */}
           <form onSubmit={handleSubmit} className="space-y-3.5 text-xs">
-            
             {authMode === 'register' && (
-              <>
-                <div>
-                  <label className="block text-xs font-bold text-gray-500 uppercase tracking-wider mb-1.5">
-                    Account Type
-                  </label>
-                  <div className="grid grid-cols-3 gap-1.5 p-1 bg-gray-100 rounded-xl text-xs font-bold">
-                    <button
-                      type="button"
-                      onClick={() => setSelectedRole('customer')}
-                      className={`py-2 px-1 rounded-lg text-center transition-all flex flex-col items-center gap-1 ${
-                        selectedRole === 'customer' ? 'bg-white text-[#16324F] shadow-xs' : 'text-gray-500 hover:text-gray-900'
-                      }`}
-                    >
-                      <HardHat className="w-3.5 h-3.5" />
-                      <span>Customer</span>
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={() => setSelectedRole('supplier')}
-                      className={`py-2 px-1 rounded-lg text-center transition-all flex flex-col items-center gap-1 ${
-                        selectedRole === 'supplier' ? 'bg-white text-[#16324F] shadow-xs' : 'text-gray-500 hover:text-gray-900'
-                      }`}
-                    >
-                      <Store className="w-3.5 h-3.5" />
-                      <span>Supplier</span>
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={() => setSelectedRole('driver')}
-                      className={`py-2 px-1 rounded-lg text-center transition-all flex flex-col items-center gap-1 ${
-                        selectedRole === 'driver' ? 'bg-white text-[#16324F] shadow-xs' : 'text-gray-500 hover:text-gray-900'
-                      }`}
-                    >
-                      <Truck className="w-3.5 h-3.5" />
-                      <span>Driver</span>
-                    </button>
-                  </div>
+              <div>
+                <label className="block text-gray-700 font-semibold mb-1">
+                  Your Full Name
+                </label>
+                <div className="relative">
+                  <User className="w-4 h-4 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                  <input
+                    type="text"
+                    required
+                    value={fullName}
+                    onChange={(e) => setFullName(e.target.value)}
+                    placeholder="e.g. Rajesh Sharma"
+                    className="w-full bg-gray-50 border border-gray-300 rounded-xl pl-9 pr-3 py-2.5 text-xs text-gray-900 focus:outline-none focus:border-[#F28C28]"
+                  />
                 </div>
-
-                <div>
-                  <label className="block text-gray-700 font-semibold mb-1">
-                    {selectedRole === 'supplier' ? 'Company / Depot Name' : 'Full Name / Business Name'}
-                  </label>
-                  <div className="relative">
-                    <User className="w-4 h-4 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2" />
-                    <input
-                      type="text"
-                      required
-                      value={fullName}
-                      onChange={(e) => setFullName(e.target.value)}
-                      placeholder={selectedRole === 'supplier' ? 'e.g. Apex Cement Depot' : 'e.g. Rajesh Builders'}
-                      className="w-full bg-gray-50 border border-gray-300 rounded-xl pl-9 pr-3 py-2.5 text-xs text-gray-900 focus:outline-none focus:border-[#F28C28]"
-                    />
-                  </div>
-                </div>
-              </>
+              </div>
             )}
 
             <div>
@@ -265,7 +205,7 @@ export const AuthModal: React.FC = () => {
                   required
                   value={emailOrPhone}
                   onChange={(e) => setEmailOrPhone(e.target.value)}
-                  placeholder="contractor@buildkart.in or 9845012398"
+                  placeholder="you@example.com or 9845012398"
                   className="w-full bg-gray-50 border border-gray-300 rounded-xl pl-9 pr-3 py-2.5 text-xs text-gray-900 focus:outline-none focus:border-[#F28C28]"
                 />
               </div>
@@ -313,46 +253,16 @@ export const AuthModal: React.FC = () => {
             </button>
           </form>
 
-          {/* Quick Demo Accounts */}
           {authMode === 'login' && (
-            <div className="pt-3 border-t border-gray-100">
-              <div className="text-[11px] font-bold text-gray-400 uppercase tracking-wider mb-2 text-center">
-                Quick 1-Click Demo Sign In (Password: 123456)
-              </div>
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5 text-[11px] font-bold">
-                <button
-                  type="button"
-                  disabled={isLoading}
-                  onClick={() => handleDemoLogin('contractor@buildkart.in')}
-                  className="py-1.5 px-2 rounded-lg bg-orange-50 hover:bg-orange-100 text-[#F28C28] border border-orange-200 transition-colors"
-                >
-                  Customer
-                </button>
-                <button
-                  type="button"
-                  disabled={isLoading}
-                  onClick={() => handleDemoLogin('supplier@buildkart.in')}
-                  className="py-1.5 px-2 rounded-lg bg-blue-50 hover:bg-blue-100 text-[#16324F] border border-blue-200 transition-colors"
-                >
-                  Supplier
-                </button>
-                <button
-                  type="button"
-                  disabled={isLoading}
-                  onClick={() => handleDemoLogin('driver@buildkart.in')}
-                  className="py-1.5 px-2 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 transition-colors"
-                >
-                  Driver
-                </button>
-                <button
-                  type="button"
-                  disabled={isLoading}
-                  onClick={() => handleDemoLogin('admin@buildkart.in')}
-                  className="py-1.5 px-2 rounded-lg bg-purple-50 hover:bg-purple-100 text-purple-700 border border-purple-200 transition-colors"
-                >
-                  Admin
-                </button>
-              </div>
+            <div className="pt-3 border-t border-gray-100 text-center">
+              <button
+                type="button"
+                disabled={isLoading}
+                onClick={handleDemoLogin}
+                className="w-full py-2.5 px-3 rounded-xl bg-gray-50 hover:bg-orange-50 text-[#16324F] hover:text-[#F28C28] border border-gray-200 font-bold text-xs transition-colors"
+              >
+                Quick Demo Login (contractor@buildkart.in)
+              </button>
             </div>
           )}
 

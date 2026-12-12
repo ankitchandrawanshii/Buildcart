@@ -145,9 +145,6 @@ export const StoreProvider: React.FC<{ children: ReactNode }> = ({ children }) =
       localStorage.removeItem(TOKEN_KEY);
       localStorage.removeItem(USER_KEY);
     } catch {}
-    if (['supplier-portal', 'driver-portal', 'admin-portal'].includes(activeView)) {
-      setActiveView('home');
-    }
     showToast('Signed out successfully');
   };
 

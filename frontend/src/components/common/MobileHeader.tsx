@@ -7,9 +7,7 @@ import {
   HardHat, 
   ChevronDown,
   User,
-  Store,
   Truck,
-  Shield,
   Calculator,
   LogOut
 } from 'lucide-react';
@@ -127,13 +125,13 @@ export const MobileHeader: React.FC = () => {
         </div>
       )}
 
-      {/* Account & Quick Access Menu */}
+      {/* Customer Account & Quick Menu */}
       {isMenuOpen && (
         <div className="bg-white text-gray-800 p-2.5 text-xs border-b border-gray-200 shadow-xl space-y-1">
           {currentUser ? (
             <div className="p-2 bg-gray-50 rounded-lg border border-gray-100 mb-1">
               <div className="font-bold text-[#16324F]">{currentUser.name}</div>
-              <div className="text-[11px] text-gray-500">{currentUser.emailOrPhone} • <span className="capitalize font-semibold text-emerald-700">{currentUser.role}</span></div>
+              <div className="text-[11px] text-gray-500">{currentUser.emailOrPhone}</div>
             </div>
           ) : (
             <button
@@ -141,39 +139,22 @@ export const MobileHeader: React.FC = () => {
               className="w-full text-left p-2 rounded-lg hover:bg-orange-50 font-bold text-[#16324F] flex items-center gap-2"
             >
               <User className="w-4 h-4 text-[#F28C28]" />
-              <span>Sign In / Register</span>
+              <span>Sign In / Create Account</span>
             </button>
           )}
+          <button
+            onClick={() => { setIsMenuOpen(false); setActiveView('customer-orders'); }}
+            className="w-full text-left p-2 rounded-lg hover:bg-gray-100 font-semibold flex items-center gap-2"
+          >
+            <Truck className="w-4 h-4 text-emerald-600" />
+            <span>My Orders & Live Tracking</span>
+          </button>
           <button
             onClick={() => { setIsMenuOpen(false); setActiveView('estimator'); }}
             className="w-full text-left p-2 rounded-lg hover:bg-gray-100 font-semibold flex items-center gap-2"
           >
-            <Calculator className="w-4 h-4 text-emerald-600" />
+            <Calculator className="w-4 h-4 text-[#F28C28]" />
             <span>Material Calculator</span>
-          </button>
-          <div className="border-t border-gray-100 pt-1 mt-1 text-[10px] font-bold text-gray-400 px-2 uppercase">
-            Partner Portals
-          </div>
-          <button
-            onClick={() => { setIsMenuOpen(false); setActiveView('supplier-portal'); }}
-            className="w-full text-left p-2 rounded-lg hover:bg-gray-100 flex items-center gap-2"
-          >
-            <Store className="w-4 h-4 text-[#F28C28]" />
-            <span>Supplier Portal</span>
-          </button>
-          <button
-            onClick={() => { setIsMenuOpen(false); setActiveView('driver-portal'); }}
-            className="w-full text-left p-2 rounded-lg hover:bg-gray-100 flex items-center gap-2"
-          >
-            <Truck className="w-4 h-4 text-blue-600" />
-            <span>Driver App</span>
-          </button>
-          <button
-            onClick={() => { setIsMenuOpen(false); setActiveView('admin-portal'); }}
-            className="w-full text-left p-2 rounded-lg hover:bg-gray-100 flex items-center gap-2"
-          >
-            <Shield className="w-4 h-4 text-purple-600" />
-            <span>Admin Console</span>
           </button>
           {currentUser && (
             <button

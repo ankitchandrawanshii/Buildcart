@@ -7,12 +7,9 @@ export type ActiveView =
   | 'comparison' 
   | 'estimator'
   | 'checkout' 
-  | 'customer-orders' 
-  | 'supplier-portal' 
-  | 'driver-portal' 
-  | 'admin-portal';
+  | 'customer-orders';
 
-export type UserRole = 'customer' | 'supplier' | 'driver' | 'admin';
+export type UserRole = 'customer';
 
 export interface AuthUser {
   id: string;

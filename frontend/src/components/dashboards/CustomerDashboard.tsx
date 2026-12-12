@@ -103,7 +103,7 @@ export const CustomerDashboard: React.FC = () => {
               activeTab === 'history' ? 'bg-[#16324F] text-white shadow-xs' : 'text-gray-600 hover:text-gray-900'
             }`}
           >
-            Past Dispatches
+            Order History
           </button>
           <button
             onClick={() => setActiveTab('addresses')}
@@ -111,7 +111,7 @@ export const CustomerDashboard: React.FC = () => {
               activeTab === 'addresses' ? 'bg-[#16324F] text-white shadow-xs' : 'text-gray-600 hover:text-gray-900'
             }`}
           >
-            Saved Sites
+            Saved Addresses
           </button>
           <button
             onClick={() => setActiveTab('wishlist')}

@@ -4,19 +4,18 @@ import {
   HardHat, 
   Phone, 
   Mail, 
-  MapPin, 
   ShieldCheck, 
   CreditCard
 } from 'lucide-react';
 
 export const Footer: React.FC = () => {
-  const { setSelectedCategory, setActiveView, setIsAuthModalOpen } = useStore();
+  const { setSelectedCategory, setActiveView, openAuthModal } = useStore();
 
   return (
     <footer className="w-full bg-[#16324F] text-white pt-10 pb-6 border-t border-blue-900/60 mt-8">
       <div className="max-w-7xl mx-auto px-4 sm:px-6">
         
-        {/* Clean 4-Column Grid */}
+        {/* Clean 4-Column E-Commerce Footer */}
         <div className="grid grid-cols-2 md:grid-cols-4 gap-8 mb-8 text-xs">
           
           {/* Brand Info */}
@@ -76,9 +75,9 @@ export const Footer: React.FC = () => {
             </ul>
           </div>
 
-          {/* Easy Access */}
+          {/* Quick Links */}
           <div className="space-y-2.5">
-            <h4 className="font-bold text-sm text-white">Quick Links</h4>
+            <h4 className="font-bold text-sm text-white">Shop & Tools</h4>
             <ul className="space-y-1.5 text-gray-300 text-[11px]">
               <li>
                 <button onClick={() => setActiveView('catalog')} className="hover:text-[#F28C28]">
@@ -97,35 +96,33 @@ export const Footer: React.FC = () => {
               </li>
               <li>
                 <button onClick={() => setActiveView('customer-orders')} className="hover:text-[#F28C28]">
-                  Track Order
+                  Track Live Order
                 </button>
               </li>
             </ul>
           </div>
 
-          {/* Partner Portals */}
+          {/* Customer Account */}
           <div className="space-y-2.5">
-            <h4 className="font-bold text-sm text-white">Partner Portals</h4>
+            <h4 className="font-bold text-sm text-white">Your Account</h4>
             <ul className="space-y-1.5 text-gray-300 text-[11px]">
               <li>
-                <button onClick={() => setIsAuthModalOpen(true)} className="hover:text-[#F28C28]">
-                  Become a Supplier
+                <button onClick={() => openAuthModal()} className="hover:text-[#F28C28]">
+                  Sign In / Register
                 </button>
               </li>
               <li>
-                <button onClick={() => setActiveView('supplier-portal')} className="hover:text-[#F28C28]">
-                  Supplier Portal
+                <button onClick={() => setActiveView('customer-orders')} className="hover:text-[#F28C28]">
+                  My Orders & Invoices
                 </button>
               </li>
               <li>
-                <button onClick={() => setActiveView('driver-portal')} className="hover:text-[#F28C28]">
-                  Driver App
+                <button onClick={() => setActiveView('customer-orders')} className="hover:text-[#F28C28]">
+                  Saved Delivery Addresses
                 </button>
               </li>
               <li>
-                <button onClick={() => setActiveView('admin-portal')} className="hover:text-[#F28C28]">
-                  Admin Console
-                </button>
+                <span className="text-gray-400">24/7 Customer Support</span>
               </li>
             </ul>
           </div>
