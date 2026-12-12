@@ -836,6 +836,16 @@
       "role": "admin",
       "phone": "1800-420-BUILD",
       "createdAt": "2026-12-12T08:55:19.433Z"
+    },
+    {
+      "id": "usr-1797070091236",
+      "name": "Ankit",
+      "emailOrPhone": "8989776132",
+      "passwordHash": "ee5077e022c38988c0c347eb961c7d97:2b360dd1e8d400b2bac59ab2c105a2cf5fe5e9487e07cd0bf319d69b1e5c45c3bf6d850f93369178861dcadbf5c84677da0189de4a042b7cfd161eaf281da385",
+      "role": "customer",
+      "phone": "",
+      "gstin": "",
+      "createdAt": "2026-12-12T10:08:11.299Z"
     }
   ]
 }
