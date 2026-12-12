@@ -26,7 +26,9 @@ export const CartDrawer: React.FC = () => {
     cartTax, 
     cartGrandTotal,
     clearCart,
-    setActiveView
+    setActiveView,
+    currentUser,
+    openAuthModal
   } = useStore();
 
   const [isCheckoutOpen, setIsCheckoutOpen] = useState(false);
@@ -233,10 +235,16 @@ export const CartDrawer: React.FC = () => {
               </div>
 
               <button
-                onClick={() => setIsCheckoutOpen(true)}
+                onClick={() => {
+                  if (!currentUser) {
+                    openAuthModal('Please sign in or create an account to place your order.', 'customer');
+                    return;
+                  }
+                  setIsCheckoutOpen(true);
+                }}
                 className="w-full bg-[#F28C28] hover:bg-[#D87518] text-white py-3 px-4 rounded-xl font-black text-xs sm:text-sm flex items-center justify-center gap-2 shadow-lg shadow-orange-500/25 transition-all"
               >
-                <span>Proceed to Site Checkout</span>
+                <span>{currentUser ? 'Proceed to Checkout' : 'Sign In to Checkout'}</span>
                 <ArrowRight className="w-4 h-4" />
               </button>
             </div>

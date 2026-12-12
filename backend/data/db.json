@@ -797,5 +797,45 @@
       "distanceKm": 3.2
     },
     "otp": "4829"
-  }
+  },
+  "users": [
+    {
+      "id": "usr-customer-1",
+      "name": "Shree Krishna Constructions",
+      "emailOrPhone": "contractor@buildkart.in",
+      "passwordHash": "5404f7d0954ba4396babfb477c2b97ab:9fedeb93d141336a486c4833adbe6b68442eb361c379189668259eb4a02eca0a6b159f2793030dbe9e73d88db3ea87c550ca58b77549dee2b156d2879a04feb7",
+      "role": "customer",
+      "phone": "+91 98450 12398",
+      "gstin": "29AABCU9603R1ZM",
+      "createdAt": "2026-12-12T08:55:19.431Z"
+    },
+    {
+      "id": "usr-supplier-1",
+      "name": "Deccan Infra Supplies Ltd.",
+      "emailOrPhone": "supplier@buildkart.in",
+      "passwordHash": "5404f7d0954ba4396babfb477c2b97ab:9fedeb93d141336a486c4833adbe6b68442eb361c379189668259eb4a02eca0a6b159f2793030dbe9e73d88db3ea87c550ca58b77549dee2b156d2879a04feb7",
+      "role": "supplier",
+      "phone": "+91 99001 44556",
+      "gstin": "29AAACD4412K1ZP",
+      "createdAt": "2026-12-12T08:55:19.433Z"
+    },
+    {
+      "id": "usr-driver-1",
+      "name": "Ramesh Kumar",
+      "emailOrPhone": "driver@buildkart.in",
+      "passwordHash": "5404f7d0954ba4396babfb477c2b97ab:9fedeb93d141336a486c4833adbe6b68442eb361c379189668259eb4a02eca0a6b159f2793030dbe9e73d88db3ea87c550ca58b77549dee2b156d2879a04feb7",
+      "role": "driver",
+      "phone": "+91 94481 77312",
+      "createdAt": "2026-12-12T08:55:19.433Z"
+    },
+    {
+      "id": "usr-admin-1",
+      "name": "BuildKart Admin",
+      "emailOrPhone": "admin@buildkart.in",
+      "passwordHash": "5404f7d0954ba4396babfb477c2b97ab:9fedeb93d141336a486c4833adbe6b68442eb361c379189668259eb4a02eca0a6b159f2793030dbe9e73d88db3ea87c550ca58b77549dee2b156d2879a04feb7",
+      "role": "admin",
+      "phone": "1800-420-BUILD",
+      "createdAt": "2026-12-12T08:55:19.433Z"
+    }
+  ]
 }

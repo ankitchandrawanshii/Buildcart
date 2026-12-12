@@ -11,6 +11,57 @@ import { CustomerDashboard } from './dashboards/CustomerDashboard';
 import { SupplierDashboard } from './dashboards/SupplierDashboard';
 import { DeliveryDashboard } from './dashboards/DeliveryDashboard';
 import { AdminDashboard } from './dashboards/AdminDashboard';
+import { Lock, ArrowLeft, LogIn } from 'lucide-react';
+import { UserRole } from '../types';
+
+const ProtectedPortal: React.FC<{
+  allowedRoles: UserRole[];
+  preferredRole: UserRole;
+  portalName: string;
+  children: React.ReactNode;
+}> = ({ allowedRoles, preferredRole, portalName, children }) => {
+  const { currentUser, openAuthModal, setActiveView } = useStore();
+
+  if (currentUser && allowedRoles.includes(currentUser.role)) {
+    return <>{children}</>;
+  }
+
+  return (
+    <div className="py-12 px-4 sm:px-6 max-w-lg mx-auto">
+      <div className="bg-white rounded-3xl p-8 border border-gray-200 shadow-lg text-center space-y-4">
+        <div className="w-14 h-14 rounded-2xl bg-orange-50 text-[#F28C28] mx-auto flex items-center justify-center border border-orange-200">
+          <Lock className="w-7 h-7" />
+        </div>
+        <div>
+          <h2 className="text-xl font-black text-[#16324F]">Sign In Required</h2>
+          <p className="text-xs sm:text-sm text-gray-500 mt-1">
+            {currentUser
+              ? `You are signed in as "${currentUser.role}". Please sign in with a ${preferredRole} account to access the ${portalName}.`
+              : `Please sign in with a verified ${preferredRole} account to access the ${portalName}.`}
+          </p>
+        </div>
+
+        <div className="flex flex-col sm:flex-row gap-2.5 pt-2">
+          <button
+            onClick={() => openAuthModal(`Sign in as ${preferredRole} to access ${portalName}.`, preferredRole)}
+            className="flex-1 bg-[#F28C28] hover:bg-[#D87518] text-white py-3 px-4 rounded-xl font-bold text-xs flex items-center justify-center gap-2 shadow-sm transition-colors"
+          >
+            <LogIn className="w-4 h-4" />
+            <span>Sign In to {portalName}</span>
+          </button>
+
+          <button
+            onClick={() => setActiveView('home')}
+            className="px-4 py-3 rounded-xl bg-gray-100 hover:bg-gray-200 text-gray-700 font-bold text-xs flex items-center justify-center gap-1.5 transition-colors"
+          >
+            <ArrowLeft className="w-4 h-4" />
+            <span>Back Home</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+};
 
 export const MainContentRenderer: React.FC<{ isMobileView?: boolean }> = () => {
   const { activeView, setActiveView } = useStore();
@@ -37,11 +88,23 @@ export const MainContentRenderer: React.FC<{ isMobileView?: boolean }> = () => {
     case 'customer-orders':
       return <CustomerDashboard />;
     case 'supplier-portal':
-      return <SupplierDashboard />;
+      return (
+        <ProtectedPortal allowedRoles={['supplier', 'admin']} preferredRole="supplier" portalName="Supplier Portal">
+          <SupplierDashboard />
+        </ProtectedPortal>
+      );
     case 'driver-portal':
-      return <DeliveryDashboard />;
+      return (
+        <ProtectedPortal allowedRoles={['driver', 'admin']} preferredRole="driver" portalName="Driver App">
+          <DeliveryDashboard />
+        </ProtectedPortal>
+      );
     case 'admin-portal':
-      return <AdminDashboard />;
+      return (
+        <ProtectedPortal allowedRoles={['admin']} preferredRole="admin" portalName="Admin Console">
+          <AdminDashboard />
+        </ProtectedPortal>
+      );
     case 'home':
     default:
       return (

@@ -14,6 +14,15 @@ export type ActiveView =
 
 export type UserRole = 'customer' | 'supplier' | 'driver' | 'admin';
 
+export interface AuthUser {
+  id: string;
+  name: string;
+  emailOrPhone: string;
+  role: UserRole;
+  phone?: string;
+  gstin?: string;
+}
+
 export interface Category {
   id: string;
   name: string;

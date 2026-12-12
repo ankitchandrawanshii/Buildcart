@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import { db } from '../data/store.js';
+import { requireAuth, requireRole } from '../middleware/auth.js';
 
 const router = Router();
 
@@ -79,7 +80,7 @@ router.get('/:id', (req, res) => {
 });
 
 // POST /api/products (Supplier Adds New Material)
-router.post('/', (req, res) => {
+router.post('/', requireAuth, requireRole('supplier', 'admin'), (req, res) => {
   try {
     const newProduct = {
       id: `prod-${Date.now()}`,

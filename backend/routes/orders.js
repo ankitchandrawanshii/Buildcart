@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import { db } from '../data/store.js';
+import { requireAuth } from '../middleware/auth.js';
 
 const router = Router();
 
@@ -26,8 +27,8 @@ router.get('/:id', (req, res) => {
   }
 });
 
-// POST /api/orders (Create Order)
-router.post('/', (req, res) => {
+// POST /api/orders (Create Order - Auth Required)
+router.post('/', requireAuth, (req, res) => {
   try {
     const { siteAddress, siteContact, items, subtotal, deliveryFee, taxGst, total, paymentMethod } = req.body;
     const orderId = `BK-2026-${Math.floor(1000 + Math.random() * 9000)}`;
@@ -35,6 +36,8 @@ router.post('/', (req, res) => {
 
     const newOrder = {
       id: orderId,
+      userId: req.user.id,
+      customerName: req.user.name,
       createdAt: 'Just now',
       siteAddress: siteAddress || 'Site #42, Indiranagar, Bengaluru / 560038',
       siteContact: siteContact || '+91 98450 12398 (Site Supervisor: Murthy)',

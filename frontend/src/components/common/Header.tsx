@@ -13,7 +13,8 @@ import {
   Calculator,
   GitCompare,
   Store,
-  Shield
+  Shield,
+  LogOut
 } from 'lucide-react';
 
 export const Header: React.FC = () => {
@@ -24,7 +25,9 @@ export const Header: React.FC = () => {
     setSearchQuery,
     cartItemCount,
     setIsCartDrawerOpen,
-    setIsAuthModalOpen,
+    openAuthModal,
+    currentUser,
+    logoutUser,
     activeView,
     setActiveView,
     setSelectedCategory
@@ -53,6 +56,10 @@ export const Header: React.FC = () => {
     { id: 'estimator', label: 'Calculator', icon: Calculator },
     { id: 'customer-orders', label: 'Track Order', icon: Truck, live: true }
   ] as const;
+
+  const userInitials = currentUser?.name
+    ? currentUser.name.split(' ').map((w) => w[0]).slice(0, 2).join('').toUpperCase()
+    : '';
 
   return (
     <header className="w-full bg-[#16324F] text-white shadow-md">
@@ -141,26 +148,41 @@ export const Header: React.FC = () => {
 
           {/* Right: Account Dropdown & Cart */}
           <div className="flex items-center gap-2.5 shrink-0">
-            {/* Account & Easy Portal Switcher */}
             <div className="relative">
-              <button
-                onClick={() => setIsAccountMenuOpen(!isAccountMenuOpen)}
-                className="flex items-center gap-2 px-3 py-2 rounded-xl text-gray-200 hover:text-white hover:bg-[#214467] transition-colors text-xs font-semibold"
-              >
-                <User className="w-4 h-4" />
-                <span className="hidden sm:inline">Account</span>
-                <ChevronDown className="w-3.5 h-3.5 text-gray-400" />
-              </button>
+              {currentUser ? (
+                <button
+                  onClick={() => setIsAccountMenuOpen(!isAccountMenuOpen)}
+                  className="flex items-center gap-2 px-2.5 py-1.5 rounded-xl bg-[#214467]/80 hover:bg-[#214467] border border-blue-400/20 transition-colors text-xs font-semibold"
+                >
+                  <div className="w-7 h-7 rounded-lg bg-[#159D80] text-white flex items-center justify-center font-extrabold text-[11px]">
+                    {userInitials}
+                  </div>
+                  <div className="hidden sm:block text-left max-w-[110px]">
+                    <div className="truncate font-bold text-white leading-tight">{currentUser.name.split(' ')[0]}</div>
+                    <div className="text-[10px] text-emerald-300 capitalize leading-none">{currentUser.role}</div>
+                  </div>
+                  <ChevronDown className="w-3.5 h-3.5 text-gray-300" />
+                </button>
+              ) : (
+                <button
+                  onClick={() => openAuthModal()}
+                  className="flex items-center gap-2 px-3 py-2 rounded-xl text-gray-200 hover:text-white bg-[#214467]/70 hover:bg-[#214467] border border-blue-400/20 transition-colors text-xs font-bold"
+                >
+                  <User className="w-4 h-4 text-[#F28C28]" />
+                  <span>Sign In</span>
+                </button>
+              )}
 
-              {isAccountMenuOpen && (
-                <div className="absolute right-0 top-full mt-2 w-56 bg-white text-gray-800 rounded-2xl shadow-2xl border border-gray-200 z-50 p-2 space-y-1 text-xs">
-                  <button
-                    onClick={() => { setIsAccountMenuOpen(false); setIsAuthModalOpen(true); }}
-                    className="w-full text-left px-3 py-2 rounded-xl hover:bg-orange-50 hover:text-[#F28C28] font-bold flex items-center gap-2"
-                  >
-                    <User className="w-4 h-4" />
-                    <span>Sign In / Register</span>
-                  </button>
+              {isAccountMenuOpen && currentUser && (
+                <div className="absolute right-0 top-full mt-2 w-60 bg-white text-gray-800 rounded-2xl shadow-2xl border border-gray-200 z-50 p-2 space-y-1 text-xs">
+                  <div className="px-3 py-2 bg-gray-50 rounded-xl border border-gray-100 mb-1">
+                    <div className="font-extrabold text-[#16324F] truncate">{currentUser.name}</div>
+                    <div className="text-[11px] text-gray-500 truncate">{currentUser.emailOrPhone}</div>
+                    <span className="inline-block mt-1 text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700">
+                      {currentUser.role} Account
+                    </span>
+                  </div>
+
                   <button
                     onClick={() => { setIsAccountMenuOpen(false); setActiveView('customer-orders'); }}
                     className="w-full text-left px-3 py-2 rounded-xl hover:bg-gray-100 font-semibold flex items-center gap-2"
@@ -193,6 +215,16 @@ export const Header: React.FC = () => {
                     <Shield className="w-3.5 h-3.5 text-purple-600" />
                     <span>Admin Console</span>
                   </button>
+
+                  <div className="border-t border-gray-100 pt-1 mt-1">
+                    <button
+                      onClick={() => { setIsAccountMenuOpen(false); logoutUser(); }}
+                      className="w-full text-left px-3 py-2 rounded-xl hover:bg-red-50 text-red-600 font-bold flex items-center gap-2"
+                    >
+                      <LogOut className="w-4 h-4" />
+                      <span>Sign Out</span>
+                    </button>
+                  </div>
                 </div>
               )}
             </div>

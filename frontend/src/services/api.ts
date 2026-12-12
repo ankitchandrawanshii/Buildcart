@@ -10,17 +10,22 @@ const API_BASE = rawApiUrl
 
 async function fetchJson<T>(url: string, options?: RequestInit, fallback?: T): Promise<T> {
   try {
+    const token = typeof window !== 'undefined' ? localStorage.getItem('buildkart_token') : null;
     const res = await fetch(url, {
       ...options,
       headers: {
         'Content-Type': 'application/json',
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
         ...(options?.headers || {})
       }
     });
+    const data = await res.json().catch(() => null);
     if (!res.ok) {
-      throw new Error(`API error ${res.status}: ${res.statusText}`);
+      const err: any = new Error(data?.message || `API error ${res.status}: ${res.statusText}`);
+      err.status = res.status;
+      throw err;
     }
-    return await res.json();
+    return data as T;
   } catch (err) {
     if (fallback !== undefined) {
       console.warn(`[API Fallback] ${url} failed, using local fallback state:`, err);
@@ -245,23 +250,34 @@ export const api = {
   },
 
   // Auth
-  login: async (identifier: string, role: string) => {
-    return fetchJson<{ success: boolean; user: any; message: string }>(
+  login: async (emailOrPhone: string, password: string) => {
+    return fetchJson<{ success: boolean; token: string; user: any; message: string }>(
       `${API_BASE}/auth/login`,
       {
         method: 'POST',
-        body: JSON.stringify({ identifier, role })
+        body: JSON.stringify({ emailOrPhone, password })
       }
     );
   },
 
-  register: async (data: any) => {
-    return fetchJson<{ success: boolean; user: any; message: string }>(
+  register: async (data: {
+    name: string;
+    emailOrPhone: string;
+    password: string;
+    role: string;
+    phone?: string;
+    gstin?: string;
+  }) => {
+    return fetchJson<{ success: boolean; token: string; user: any; message: string }>(
       `${API_BASE}/auth/register`,
       {
         method: 'POST',
         body: JSON.stringify(data)
       }
     );
+  },
+
+  getMe: async () => {
+    return fetchJson<{ success: boolean; user: any }>(`${API_BASE}/auth/me`);
   }
 };

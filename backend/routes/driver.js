@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import { db } from '../data/store.js';
+import { requireAuth, requireRole } from '../middleware/auth.js';
 
 const router = Router();
 
@@ -59,7 +60,7 @@ router.post('/telemetry', (req, res) => {
 });
 
 // POST /api/driver/verify-otp
-router.post('/verify-otp', (req, res) => {
+router.post('/verify-otp', requireAuth, requireRole('driver', 'admin'), (req, res) => {
   try {
     const { otp, photoCaptured } = req.body;
     const trip = db.get('driverTrip');

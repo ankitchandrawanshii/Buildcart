@@ -1,7 +1,10 @@
 import { Router } from 'express';
 import { db } from '../data/store.js';
+import { requireAuth, requireRole } from '../middleware/auth.js';
 
 const router = Router();
+
+router.use(requireAuth, requireRole('admin'));
 
 // GET /api/admin/metrics
 router.get('/metrics', (req, res) => {

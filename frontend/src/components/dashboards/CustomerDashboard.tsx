@@ -21,7 +21,7 @@ import {
 } from 'lucide-react';
 
 export const CustomerDashboard: React.FC = () => {
-  const { activeOrder, setActiveOrder, wishlist, showToast } = useStore();
+  const { activeOrder, setActiveOrder, wishlist, showToast, currentUser } = useStore();
   const [activeTab, setActiveTab] = useState<'tracking' | 'history' | 'addresses' | 'wishlist'>('tracking');
 
   // Interactive timeline step progress simulation
@@ -69,20 +69,20 @@ export const CustomerDashboard: React.FC = () => {
       <div className="bg-white rounded-3xl p-6 border border-gray-200 shadow-sm mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="flex items-center gap-4">
           <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-[#16324F] to-[#214467] text-white flex items-center justify-center font-bold text-xl shadow-md">
-            SK
+            {(currentUser?.name || 'Guest User').split(' ').map(w => w[0]).slice(0, 2).join('').toUpperCase()}
           </div>
           <div>
             <div className="flex items-center gap-2">
               <h1 className="text-xl sm:text-2xl font-black text-[#16324F]">
-                Shree Krishna Constructions
+                {currentUser?.name || 'Guest Customer'}
               </h1>
               <span className="bg-emerald-100 text-emerald-800 text-[10px] font-extrabold px-2 py-0.5 rounded-full flex items-center gap-1">
                 <ShieldCheck className="w-3 h-3 text-emerald-600" />
-                Verified GST Contractor
+                {currentUser ? 'Signed In' : 'Guest View'}
               </span>
             </div>
             <p className="text-xs text-gray-500 mt-0.5">
-              GSTIN: 29AABCU9603R1ZM • Primary Site: Indiranagar Project Phase 2
+              {currentUser?.emailOrPhone || 'Sign in to save orders to your account'}
             </p>
           </div>
         </div>

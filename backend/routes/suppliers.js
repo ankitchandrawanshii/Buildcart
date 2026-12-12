@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import { db } from '../data/store.js';
+import { requireAuth, requireRole } from '../middleware/auth.js';
 
 const router = Router();
 
@@ -36,7 +37,7 @@ router.get('/:id', (req, res) => {
 });
 
 // PUT /api/suppliers/:id/settings
-router.put('/:id/settings', (req, res) => {
+router.put('/:id/settings', requireAuth, requireRole('supplier', 'admin'), (req, res) => {
   try {
     const suppliers = db.get('suppliers');
     const idx = suppliers.findIndex(s => s.id === req.params.id);
